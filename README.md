@@ -1,32 +1,30 @@
-# 🦈 [Nombre de nuestra startup] · Data Tank Medellín
+# 🦈 Vidas-en-las-v-as · Data Tank Medellín
 
-> ✏️ **Instrucciones:** este README es la cara de su proyecto. Reemplacen todo lo que está entre [corchetes]. Para editar: clic en el lápiz ✏️ arriba a la derecha › escriban › **Commit changes**. Borren este recuadro cuando terminen.
-
-**Encargo:** [Aire · Metro · Vías · Saber 11]
-**Equipo:** [@usuario1 (Capitán del repo) · @usuario2 (Domador de la IA) · @usuario3 (Analista) · @usuario4 (Anfitrión)]
+**Encargo:** Vías  
+**Equipo:** [@harrisonjurado-glitch]  
 **Taller:** Data Tank · EstudIA · Universidad EAFIT · 5 de diciembre de 2026
 
 ## ❓ La pregunta
-[¿Qué queríamos responder? Una sola pregunta, clara.]
+¿Qué tan probable es que un incidente de tránsito en Medellín termine con personas fallecidas según la clase de incidente, la hora y el tipo de lugar?
 
 ## 💡 El hallazgo
-[La respuesta en una frase con su número. Ejemplo: "Un atropello tiene 7 veces más probabilidad de terminar con muertos que un choque."]
+Un **atropello tiene 5,7 veces más probabilidad** de terminar con muertos que un choque (2,30 % frente a 0,40 %), y al ocurrir en horario nocturno sobre un tramo de vía (22:00 h) su probabilidad estimada de letalidad sube a **1,71 %**, casi **5 veces más** que un choque diurno en intersección (0,35 %).
 
-![Nuestro gráfico](modelo/[nombre-del-grafico].png)
+![Letalidad por clase de incidente](modelo/[nombre-del-grafico].png)
 
 ## 🤖 El modelo
-- **Ruta:** [🌱 Semilla (Sheets) · 🌿 Brote (Python) · 🌳 Árbol]
-- **Qué predice:** [...]
-- **Con qué pistas:** [...]
-- **Qué tan bien funciona:** [se equivoca en promedio ___ / su AUC es ___ / su R² es ___]
-- **Archivos:** [enlace a la hoja o el notebook en la carpeta `modelo/`]
+- **Ruta:** 🌿 Brote (Python)
+- **Qué predice:** La probabilidad estimada de que un incidente de tránsito registre al menos una persona fallecida (`hubo_muertos = SI`).
+- **Con qué pistas:** `clase_incidente`, `hora` y `lugar` (excluyendo `gravedad` para evitar fuga de datos).
+- **Qué tan bien funciona:** Su **ROC-AUC es de 0,772** en el conjunto de prueba (20 % estratificado sobre 45.795 registros de 2019), logrando distinguir adecuadamente los escenarios de mayor riesgo relativo pese al fuerte desbalance de clases (solo 0,51 % de incidentes fatales).
+- **Archivos:** [Enlace al notebook en `modelo/modelo_vias.ipynb`]
 
 ## ✅ IA y verificación
-- **Lo que hizo Claude:** [...]
-- **Lo que verificamos nosotros:** [la cifra que comprobamos y cómo]
+- **Lo que hizo la IA:** Exploró las 11 columnas del dataset, calculó las tasas de letalidad por clase de incidente, estructuró el pipeline de regresión logística en Python (`scikit-learn`) y ayudó a interpretar las probabilidades y las limitaciones estadísticas del archivo.
+- **Lo que verificamos nosotros:** Ejecutamos el código en Python directamente sobre los 45.795 registros de 2019, confirmando el total de 234 incidentes con muertos (0,51 %), las tasas por clase (Atropello: 97/4.221 = 2,30 %; Choque: 124/30.766 = 0,40 %), el riesgo de muestras pequeñas como `Incendio` (10 casos, 1 fatal) y las predicciones del modelo (1,71 % vs. 0,35 %).
 
 ## 📣 Nuestra recomendación
-[¿Qué debería hacer la ciudad con este hallazgo?]
+Priorizar la **infraestructura peatonal segura, la iluminación y el control de velocidad en tramos de vía durante horario nocturno**, donde los atropellos multiplican el riesgo de fatalidad. Al mismo tiempo, mantener medidas de prevención en **choques**, ya que aunque tienen una tasa de letalidad menor, concentran el mayor volumen absoluto de muertes (124 de los 234 casos fatales en 2019).
 
 ## 🧠 Lo que aprendimos
 [Una o dos frases.]
