@@ -1,0 +1,538 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": 8,
+      "metadata": {
+        "id": "R4cQN39Upibh"
+      },
+      "outputs": [],
+      "source": [
+        "import pandas as pd\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.preprocessing import OneHotEncoder\n",
+        "from sklearn.compose import ColumnTransformer\n",
+        "from sklearn.pipeline import Pipeline\n",
+        "from sklearn.linear_model import LogisticRegression\n",
+        "from sklearn.metrics import roc_auc_score\n",
+        "import matplotlib.pyplot as plt"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        " from google.colab import files\n",
+        "uploaded = files.upload()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 73
+        },
+        "id": "z5Zyh-G5qd5H",
+        "outputId": "0886888e-c04d-41c7-94db-3ff8122aedd0"
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.HTML object>"
+            ],
+            "text/html": [
+              "\n",
+              "     <input type=\"file\" id=\"files-6e829492-cdc7-45ee-a8f6-9a5b38f2944a\" name=\"files[]\" multiple disabled\n",
+              "        style=\"border:none\" />\n",
+              "     <output id=\"result-6e829492-cdc7-45ee-a8f6-9a5b38f2944a\">\n",
+              "      Upload widget is only available when the cell has been executed in the\n",
+              "      current browser session. Please rerun this cell to enable.\n",
+              "      </output>\n",
+              "      <script>// Copyright 2017 Google LLC\n",
+              "//\n",
+              "// Licensed under the Apache License, Version 2.0 (the \"License\");\n",
+              "// you may not use this file except in compliance with the License.\n",
+              "// You may obtain a copy of the License at\n",
+              "//\n",
+              "//      http://www.apache.org/licenses/LICENSE-2.0\n",
+              "//\n",
+              "// Unless required by applicable law or agreed to in writing, software\n",
+              "// distributed under the License is distributed on an \"AS IS\" BASIS,\n",
+              "// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n",
+              "// See the License for the specific language governing permissions and\n",
+              "// limitations under the License.\n",
+              "\n",
+              "/**\n",
+              " * @fileoverview Helpers for google.colab Python module.\n",
+              " */\n",
+              "(function(scope) {\n",
+              "function span(text, styleAttributes = {}) {\n",
+              "  const element = document.createElement('span');\n",
+              "  element.textContent = text;\n",
+              "  for (const key of Object.keys(styleAttributes)) {\n",
+              "    element.style[key] = styleAttributes[key];\n",
+              "  }\n",
+              "  return element;\n",
+              "}\n",
+              "\n",
+              "// Max number of bytes which will be uploaded at a time.\n",
+              "const MAX_PAYLOAD_SIZE = 100 * 1024;\n",
+              "\n",
+              "function _uploadFiles(inputId, outputId) {\n",
+              "  const steps = uploadFilesStep(inputId, outputId);\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  // Cache steps on the outputElement to make it available for the next call\n",
+              "  // to uploadFilesContinue from Python.\n",
+              "  outputElement.steps = steps;\n",
+              "\n",
+              "  return _uploadFilesContinue(outputId);\n",
+              "}\n",
+              "\n",
+              "// This is roughly an async generator (not supported in the browser yet),\n",
+              "// where there are multiple asynchronous steps and the Python side is going\n",
+              "// to poll for completion of each step.\n",
+              "// This uses a Promise to block the python side on completion of each step,\n",
+              "// then passes the result of the previous step as the input to the next step.\n",
+              "function _uploadFilesContinue(outputId) {\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  const steps = outputElement.steps;\n",
+              "\n",
+              "  const next = steps.next(outputElement.lastPromiseValue);\n",
+              "  return Promise.resolve(next.value.promise).then((value) => {\n",
+              "    // Cache the last promise value to make it available to the next\n",
+              "    // step of the generator.\n",
+              "    outputElement.lastPromiseValue = value;\n",
+              "    return next.value.response;\n",
+              "  });\n",
+              "}\n",
+              "\n",
+              "/**\n",
+              " * Generator function which is called between each async step of the upload\n",
+              " * process.\n",
+              " * @param {string} inputId Element ID of the input file picker element.\n",
+              " * @param {string} outputId Element ID of the output display.\n",
+              " * @return {!Iterable<!Object>} Iterable of next steps.\n",
+              " */\n",
+              "function* uploadFilesStep(inputId, outputId) {\n",
+              "  const inputElement = document.getElementById(inputId);\n",
+              "  inputElement.disabled = false;\n",
+              "\n",
+              "  const outputElement = document.getElementById(outputId);\n",
+              "  outputElement.innerHTML = '';\n",
+              "\n",
+              "  const pickedPromise = new Promise((resolve) => {\n",
+              "    inputElement.addEventListener('change', (e) => {\n",
+              "      resolve(e.target.files);\n",
+              "    });\n",
+              "  });\n",
+              "\n",
+              "  const cancel = document.createElement('button');\n",
+              "  inputElement.parentElement.appendChild(cancel);\n",
+              "  cancel.textContent = 'Cancel upload';\n",
+              "  const cancelPromise = new Promise((resolve) => {\n",
+              "    cancel.onclick = () => {\n",
+              "      resolve(null);\n",
+              "    };\n",
+              "  });\n",
+              "\n",
+              "  // Wait for the user to pick the files.\n",
+              "  const files = yield {\n",
+              "    promise: Promise.race([pickedPromise, cancelPromise]),\n",
+              "    response: {\n",
+              "      action: 'starting',\n",
+              "    }\n",
+              "  };\n",
+              "\n",
+              "  cancel.remove();\n",
+              "\n",
+              "  // Disable the input element since further picks are not allowed.\n",
+              "  inputElement.disabled = true;\n",
+              "\n",
+              "  if (!files) {\n",
+              "    return {\n",
+              "      response: {\n",
+              "        action: 'complete',\n",
+              "      }\n",
+              "    };\n",
+              "  }\n",
+              "\n",
+              "  for (const file of files) {\n",
+              "    const li = document.createElement('li');\n",
+              "    li.append(span(file.name, {fontWeight: 'bold'}));\n",
+              "    li.append(span(\n",
+              "        `(${file.type || 'n/a'}) - ${file.size} bytes, ` +\n",
+              "        `last modified: ${\n",
+              "            file.lastModifiedDate ? file.lastModifiedDate.toLocaleDateString() :\n",
+              "                                    'n/a'} - `));\n",
+              "    const percent = span('0% done');\n",
+              "    li.appendChild(percent);\n",
+              "\n",
+              "    outputElement.appendChild(li);\n",
+              "\n",
+              "    const fileDataPromise = new Promise((resolve) => {\n",
+              "      const reader = new FileReader();\n",
+              "      reader.onload = (e) => {\n",
+              "        resolve(e.target.result);\n",
+              "      };\n",
+              "      reader.readAsArrayBuffer(file);\n",
+              "    });\n",
+              "    // Wait for the data to be ready.\n",
+              "    let fileData = yield {\n",
+              "      promise: fileDataPromise,\n",
+              "      response: {\n",
+              "        action: 'continue',\n",
+              "      }\n",
+              "    };\n",
+              "\n",
+              "    // Use a chunked sending to avoid message size limits. See b/62115660.\n",
+              "    let position = 0;\n",
+              "    do {\n",
+              "      const length = Math.min(fileData.byteLength - position, MAX_PAYLOAD_SIZE);\n",
+              "      const chunk = new Uint8Array(fileData, position, length);\n",
+              "      position += length;\n",
+              "\n",
+              "      const base64 = btoa(String.fromCharCode.apply(null, chunk));\n",
+              "      yield {\n",
+              "        response: {\n",
+              "          action: 'append',\n",
+              "          file: file.name,\n",
+              "          data: base64,\n",
+              "        },\n",
+              "      };\n",
+              "\n",
+              "      let percentDone = fileData.byteLength === 0 ?\n",
+              "          100 :\n",
+              "          Math.round((position / fileData.byteLength) * 100);\n",
+              "      percent.textContent = `${percentDone}% done`;\n",
+              "\n",
+              "    } while (position < fileData.byteLength);\n",
+              "  }\n",
+              "\n",
+              "  // All done.\n",
+              "  yield {\n",
+              "    response: {\n",
+              "      action: 'complete',\n",
+              "    }\n",
+              "  };\n",
+              "}\n",
+              "\n",
+              "scope.google = scope.google || {};\n",
+              "scope.google.colab = scope.google.colab || {};\n",
+              "scope.google.colab._files = {\n",
+              "  _uploadFiles,\n",
+              "  _uploadFilesContinue,\n",
+              "};\n",
+              "})(self);\n",
+              "</script> "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Saving vias_incidentes_2019.csv to vias_incidentes_2019.csv\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "1. Cargar datos y definir variables"
+      ],
+      "metadata": {
+        "id": "AYcjsUttq0TT"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.read_csv('vias_incidentes_2019.csv')\n",
+        "X = df[['clase_incidente', 'hora', 'lugar']]\n",
+        "y = (df['hubo_muertos'] == 'SI').astype(int)\n",
+        "\n",
+        "X_train, X_test, y_train, y_test = train_test_split(\n",
+        "    X, y, test_size=0.2, random_state=42, stratify=y\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "pcth1NLmqGCJ"
+      },
+      "execution_count": 12,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "2. Preprocesamiento + Regresión Logística"
+      ],
+      "metadata": {
+        "id": "elj84aGeqvu-"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "preprocesador = ColumnTransformer([\n",
+        "    ('cat', OneHotEncoder(handle_unknown='ignore'), ['clase_incidente', 'lugar']),\n",
+        "    ('num', 'passthrough', ['hora'])\n",
+        "])\n",
+        "\n",
+        "modelo = Pipeline([\n",
+        "    ('prep', preprocesador),\n",
+        "    ('clf', LogisticRegression(max_iter=1000))\n",
+        "])"
+      ],
+      "metadata": {
+        "id": "x5d9YasQq2NJ"
+      },
+      "execution_count": 5,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "3. Entrenar y evaluar"
+      ],
+      "metadata": {
+        "id": "gc898u9Gq89G"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "modelo.fit(X_train, y_train)\n",
+        "probs_test = modelo.predict_proba(X_test)[:, 1]\n",
+        "print(f\"ROC-AUC en prueba: {roc_auc_score(y_test, probs_test):.3f}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "LpccSqNZq9kA",
+        "outputId": "84f2fa9a-3a59-44f2-f5da-cd99323f20e5"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "ROC-AUC en prueba: 0.772\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "4. Predecir nuevos escenarios"
+      ],
+      "metadata": {
+        "id": "f-qDbCLbrAZm"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "nuevos_casos = pd.DataFrame({\n",
+        "    'clase_incidente': ['Atropello', 'Choque'],\n",
+        "    'hora': [22, 14],\n",
+        "    'lugar': ['Tramo de via', 'Interseccion']\n",
+        "})\n",
+        "\n",
+        "probs = modelo.predict_proba(nuevos_casos)[:, 1]\n",
+        "for i, p in enumerate(probs):\n",
+        "    print(f\"Escenario {i+1}: probabilidad estimada de muerte = {p*100:.2f}%\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "smhX93nqrB6m",
+        "outputId": "d72998e0-17a2-48b3-dbb2-254fcfc4826c"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Escenario 1: probabilidad estimada de muerte = 1.71%\n",
+            "Escenario 2: probabilidad estimada de muerte = 0.35%\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "5. Cargar datos y calcular porcentaje de letalidad por clase"
+      ],
+      "metadata": {
+        "id": "A5u7ENDWvkio"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.read_csv('vias_incidentes_2019.csv')\n",
+        "df['es_fatal'] = (df['hubo_muertos'] == 'SI').astype(int)\n",
+        "\n",
+        "resumen = df.groupby('clase_incidente').agg(\n",
+        "    total=('es_fatal', 'count'),\n",
+        "    con_muertos=('es_fatal', 'sum'),\n",
+        "    porcentaje=('es_fatal', lambda x: x.mean() * 100)\n",
+        ").sort_values('porcentaje', ascending=True)"
+      ],
+      "metadata": {
+        "id": "Jt3sbKq6ve3-"
+      },
+      "execution_count": 13,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "5. Crear gráfico de barras horizontales"
+      ],
+      "metadata": {
+        "id": "LBmQNXnlvs37"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "fig, ax = plt.subplots(figsize=(9, 5))\n",
+        "\n",
+        "colores = [\n",
+        "    '#c0392b' if c == 'Atropello' else ('#95a5a6' if c == 'Incendio' else '#2980b9')\n",
+        "    for c in resumen.index\n",
+        "]\n",
+        "\n",
+        "barras = ax.barh(resumen.index, resumen['porcentaje'], color=colores)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 445
+        },
+        "id": "suYINGIevuOv",
+        "outputId": "6f3576c5-b4bf-4b7d-fd26-3ae17e444255"
+      },
+      "execution_count": 14,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 900x500 with 1 Axes>"
+            ],
+            "image/png": "iVBORw0KGgoAAAANSUhEUgAAA1oAAAGsCAYAAADE9tazAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjEwLjAsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvlHJYcgAAAAlwSFlzAAAPYQAAD2EBqD+naQAANMNJREFUeJzt3Xt0TXf+//HXkciRO1FEiMYlIUjcayKjdLSC0phaVQalNaYjbimlzFRDTZsq6aBUbyqoFh2lRlutmrok7jRpVRCGERo1bono1y3n/P6wnF9PRcT0I5t4Ptbaa9n789mf/d57zuqc1/rs84nN6XQ6BQAAAAAwppzVBQAAAABAWUPQAgAAAADDCFoAAAAAYBhBCwAAAAAMI2gBAAAAgGEELQAAAAAwjKAFAAAAAIZ5Wl0AyiaHw6EffvhB/v7+stlsVpcDAAAA/GpOp1Nnz55VSEiIypUrfs6KoIVb4ocfflBoaKjVZQAAAADG5eTkqGbNmsX2IWjhlvD395d05UMYEBBgcTUAAADAr5efn6/Q0FDXd93iELRwS1x9XTAgIICgBQAAgDKlJD+NYTEMAAAAADCMoAUAAAAAhhG0AAAAAMAwghYAAAAAGEbQAgAAAADDCFoAAAAAYBhBCwAAAAAMI2gBAAAAgGEELQAAAAAwjKAFAAAAAIYRtAAAAADAMIIWAAAAABhG0AIAAAAAwwhaAAAAAGAYQQsAAAAADPO0ugCUbe8s+UjePj5WlwEAAIAyIOEPva0uocSY0QIAAAAAwwhaAAAAAGAYQQsAAAAADCNoAQAAAIBhBC0AAAAAMIygBQAAAACGEbQAAAAAwDCCFgAAAAAYRtACAAAAAMMIWgAAAABgGEELAAAAAAwjaAEAAACAYQQtAAAAADCMoAUAAAAAhhG0AAAAAMAwghYAAAAAGEbQAgAAAADDCFoAAAAAYBhB6y506NAh2Ww2ZWRkSJLWrl0rm82mM2fOWFoXAAAAUFYQtAwbMGCAunfvbnUZN6VNmzbKzc1VYGCg1aUAAAAAZYKn1QXAel5eXgoODra6DAAAAKDMYEbrFmrfvr2GDx+uMWPGKCgoSMHBwZowYYJbnzNnzujpp59WtWrVVKFCBTVu3FgrV650taelpalt27by9vZWaGiohg8frnPnzrnaw8LC9PLLL+upp56Sv7+/atWqpbffftvtGlu3blWzZs1UoUIFtWzZUt98841be1GvDi5dulSNGjWS3W5XWFiYUlJSzD0YAAAAoIwjaN1i8+bNk6+vr7Zs2aJXX31VL774olavXi1Jcjgc6ty5s9LT0/X+++9r9+7deuWVV+Th4SFJOnDggDp16qQePXro22+/1eLFi5WWlqahQ4e6XSMlJcUVoBISEjR48GDt3btXklRQUKCuXbuqYcOG2rFjhyZMmKBnn3222Jp37Nihnj17qlevXvruu+80YcIEjR8/Xqmpqdc958KFC8rPz3fbAAAAgLsVrw7eYtHR0UpKSpIkhYeHa+bMmVqzZo0eeughffXVV9q6dauysrIUEREhSapTp47r3OTkZPXp00eJiYmu82fMmKF27dpp9uzZqlChgiSpS5cuSkhIkCQ999xz+vvf/66vv/5a9evX1wcffCCHw6E5c+aoQoUKatSokY4cOaLBgwdft+bXXntNHTp00Pjx4yVJERER2r17t6ZMmaIBAwYUeU5ycrImTpz4q54VAAAAUFYwo3WLRUdHu+1Xr15dx48flyRlZGSoZs2arpD1S5mZmUpNTZWfn59ri4uLk8Ph0MGDB4u8hs1mU3BwsOsaWVlZio6OdoUySYqJiSm25qysLMXGxrodi42NVXZ2tgoLC4s8Z9y4ccrLy3NtOTk5xV4DAAAAKMuY0brFypcv77Zvs9nkcDgkSd7e3sWeW1BQoKefflrDhw+/pq1WrVolukZpsdvtstvtpXpNAAAA4HZF0LJQdHS0jhw5on379hU5q9W8eXPt3r1b9erV+5+vERkZqQULFuj8+fOuWa3Nmzff8Jz09HS3Y+np6YqIiHD9fgwAAADA9fHqoIXatWun+++/Xz169NDq1at18OBBff7551q1apWkK7+32rhxo4YOHaqMjAxlZ2frk08+uWYxjOL84Q9/kM1m06BBg7R792599tlnmjp1arHnjBo1SmvWrNGkSZO0b98+zZs3TzNnzrzhIhoAAAAAriBoWWzp0qVq1aqVevfurYYNG2rMmDGu30FFR0dr3bp12rdvn9q2batmzZrphRdeUEhISInH9/Pz0z//+U999913atasmf76179q8uTJxZ7TvHlzLVmyRIsWLVLjxo31wgsv6MUXX7zuQhgAAAAA3NmcTqfT6iJQ9uTn5yswMFBT33lX3j4+VpcDAACAMiDhD70tvf7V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\n"
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "7. Agregar etiquetas con porcentaje y conteo (muertos/total)"
+      ],
+      "metadata": {
+        "id": "sEubqu3lv1BM"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for barra, (_, fila) in zip(barras, resumen.iterrows()):\n",
+        "    ancho = barra.get_width()\n",
+        "    etiqueta = f\" {ancho:.2f}% ({int(fila['con_muertos'])}/{int(fila['total']):,})\"\n",
+        "    ax.text(\n",
+        "        ancho, barra.get_y() + barra.get_height() / 2, etiqueta,\n",
+        "        va='center', ha='left', fontsize=9, fontweight='bold'\n",
+        "    )\n",
+        "\n",
+        "ax.set_title('Porcentaje de incidentes con muertos por clase (Medellín, 2019)', fontsize=12, fontweight='bold', pad=12)\n",
+        "ax.set_xlabel('Porcentaje de incidentes con fallecidos (%)')\n",
+        "ax.set_ylabel('')\n",
+        "ax.set_xlim(0, resumen['porcentaje'].max() * 1.35)\n",
+        "ax.spines['top'].set_visible(False)\n",
+        "ax.spines['right'].set_visible(False)\n",
+        "ax.grid(axis='x', linestyle='--', alpha=0.4)"
+      ],
+      "metadata": {
+        "id": "vxvBoQoJv0ZG"
+      },
+      "execution_count": 15,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "8. Nota al pie sobre Incendio"
+      ],
+      "metadata": {
+        "id": "QTbSr2C9v8QM"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "fig.text(\n",
+        "    0.12, 0.01,\n",
+        "    '*Nota: Incendio tiene solo 10 casos en total (1 fatal); Atropello es la clase más letal con muestra representativa.',\n",
+        "    fontsize=8, color='#555555'\n",
+        ")\n",
+        "\n",
+        "plt.tight_layout(rect=[0, 0.04, 1, 1])\n",
+        "plt.savefig('letalidad_por_clase.png', dpi=300)\n",
+        "plt.show()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 34
+        },
+        "id": "8Y4jcG3Tv9Zp",
+        "outputId": "30ebe13a-8a7d-423f-8dca-bcfb4be2b767"
+      },
+      "execution_count": 20,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<Figure size 640x480 with 0 Axes>"
+            ]
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [],
+      "metadata": {
+        "id": "7JdKzJgPqowC"
+      }
+    }
+  ]
+}
