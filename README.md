@@ -20,7 +20,7 @@ Un **atropello tiene 5,7 veces más probabilidad** de terminar con muertos que u
 - **Archivos:** [Enlace al notebook en `modelo/modelo_vias.ipynb`]
 
 ## ✅ IA y verificación
-- **Lo que hizo la IA:** Exploró las 11 columnas del dataset, calculó las tasas de letalidad por clase de incidente, estructuró el pipeline de regresión logística en Python (`scikit-learn`) y ayudó a interpretar las probabilidades y las limitaciones estadísticas del archivo.
+- **Lo que hizo la IA:** Exploró las 11 columnas del dataset, calculó las tasas de letalidad por clase de incidente, estructuró el pipeline de regresión logística en Python y ayudó a interpretar las probabilidades y las limitaciones estadísticas del archivo.
 - **Lo que verificamos nosotros:** Ejecutamos el código en Python directamente sobre los 45.795 registros de 2019, confirmando el total de 234 incidentes con muertos (0,51 %), las tasas por clase (Atropello: 97/4.221 = 2,30 %; Choque: 124/30.766 = 0,40 %), el riesgo de muestras pequeñas como `Incendio` (10 casos, 1 fatal) y las predicciones del modelo (1,71 % vs. 0,35 %).
 
 ## 📣 Nuestra recomendación
